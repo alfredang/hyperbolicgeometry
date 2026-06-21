@@ -1,0 +1,12 @@
+# Editor / OS
+.DS_Store
+*.swp
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Playwright
+.playwright-mcp/

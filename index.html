@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hyperbolic Geometry &amp; Special Relativity</title>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg-soft: #121829;
+    --panel: #161d33;
+    --ink: #e8ecf6;
+    --muted: #9aa6c4;
+    --accent: #4fd1c5;
+    --accent2: #f6ad55;
+    --grid: #243049;
+    --light: #fc8181;
+    --space: #63b3ed;
+    --time: #f6ad55;
+    --border: #28324d;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(1200px 700px at 80% -10%, #16203a 0%, var(--bg) 55%) fixed;
+    color: var(--ink);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); }
+
+  /* ---------- Hero ---------- */
+  header.hero {
+    position: relative;
+    overflow: hidden;
+    padding: 110px 24px 90px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  #heroCanvas {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    opacity: 0.5;
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 880px; margin: 0 auto; }
+  .badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--border);
+    background: rgba(79,209,197,0.07);
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 22px;
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    line-height: 1.08;
+    margin: 0 0 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .hero h1 .grad {
+    background: linear-gradient(120deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero p.lead {
+    font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+    color: var(--muted);
+    max-width: 640px;
+    margin: 0 auto 34px;
+  }
+  .cta {
+    display: inline-flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+  }
+  .btn {
+    display: inline-block;
+    padding: 13px 26px;
+    border-radius: 999px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-primary { background: linear-gradient(120deg, var(--accent), #38b2ac); color: #06241f; box-shadow: 0 8px 30px rgba(79,209,197,.25); }
+  .btn-ghost { border: 1px solid var(--border); color: var(--ink); }
+  .btn:hover { transform: translateY(-2px); }
+
+  /* ---------- Layout ---------- */
+  main { max-width: 980px; margin: 0 auto; padding: 0 22px; }
+  section { padding: 70px 0; border-bottom: 1px solid var(--border); }
+  section:last-child { border-bottom: none; }
+  .eyebrow {
+    color: var(--accent);
+    font-size: 0.82rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin: 0 0 10px;
+  }
+  h2 { font-size: clamp(1.6rem, 4vw, 2.3rem); margin: 0 0 18px; letter-spacing: -0.01em; }
+  h3 { font-size: 1.2rem; margin: 28px 0 10px; color: var(--ink); }
+  p { color: #cfd6ea; }
+  .muted { color: var(--muted); }
+
+  .card {
+    background: linear-gradient(180deg, var(--panel), var(--bg-soft));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+
+  .formula {
+    font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    background: #0c1222;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    color: #d7e3ff;
+    font-size: 1.02rem;
+    margin: 18px 0;
+  }
+  .formula .hl { color: var(--accent2); }
+  .formula .dim { color: var(--muted); }
+
+  /* ---------- Interactive figure ---------- */
+  .lab {
+    background: linear-gradient(180deg, #0e1424, #0b1020);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin: 26px 0;
+  }
+  .lab canvas {
+    width: 100%;
+    display: block;
+    background: #070b16;
+    border-radius: 10px;
+    border: 1px solid var(--grid);
+    touch-action: none;
+  }
+  .controls {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 18px;
+    margin-top: 16px;
+  }
+  .control { display: flex; flex-direction: column; gap: 6px; min-width: 200px; flex: 1; }
+  .control label { font-size: 0.85rem; color: var(--muted); display: flex; justify-content: space-between; }
+  .control label b { color: var(--accent); font-variant-numeric: tabular-nums; }
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    height: 6px; border-radius: 999px;
+    background: var(--grid); outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--accent); cursor: pointer;
+    border: 3px solid #0a0e1a; box-shadow: 0 0 0 1px var(--accent);
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--accent); cursor: pointer; border: 3px solid #0a0e1a;
+  }
+  .btn-sm {
+    padding: 9px 16px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--panel); color: var(--ink); cursor: pointer; font-weight: 600;
+    transition: background .15s;
+  }
+  .btn-sm:hover { background: #1d2740; }
+  .btn-sm.active { background: var(--accent); color: #06241f; border-color: var(--accent); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 14px; font-size: 0.88rem; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .swatch { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+
+  .readout {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px;
+    margin-top: 14px;
+  }
+  .stat {
+    background: #0c1222; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .stat .k { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .stat .v { font-size: 1.18rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  ul.clean { padding-left: 20px; }
+  ul.clean li { margin: 8px 0; color: #cfd6ea; }
+
+  .pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:0.78rem; font-weight:600; }
+  .pill-space { background: rgba(99,179,237,.16); color: var(--space); }
+  .pill-time { background: rgba(246,173,85,.16); color: var(--time); }
+  .pill-light { background: rgba(252,129,129,.16); color: var(--light); }
+
+  footer {
+    text-align: center; padding: 50px 22px; color: var(--muted);
+    border-top: 1px solid var(--border); font-size: 0.9rem;
+  }
+  .toc {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
+    padding: 12px; background: rgba(10,14,26,0.82);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+  .toc a { color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 999px; transition: all .15s; }
+  .toc a:hover { color: var(--ink); background: var(--panel); }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <canvas id="heroCanvas"></canvas>
+  <div class="hero-content">
+    <span class="badge">Geometry · Spacetime · Animation</span>
+    <h1>Hyperbolic Rotation &amp;<br /><span class="grad">the Geometry of Spacetime</span></h1>
+    <p class="lead">How a single geometric idea — rotating in hyperbolic space — underlies Einstein's special theory of relativity and explains why the spacetime interval never changes.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#rotation">Try the animation ↓</a>
+      <a class="btn btn-ghost" href="#interval">Spacetime interval</a>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <a href="#circles">Circles vs. Hyperbolas</a>
+  <a href="#rotation">Hyperbolic Rotation</a>
+  <a href="#relativity">Special Relativity</a>
+  <a href="#interval">Invariant Interval</a>
+  <a href="#takeaways">Takeaways</a>
+</nav>
+
+<main>
+
+  <!-- INTRO -->
+  <section id="circles">
+    <p class="eyebrow">The big idea</p>
+    <h2>Two ways to "rotate"</h2>
+    <p>In ordinary <b>Euclidean geometry</b>, rotating a point keeps its distance from the origin fixed. Points trace out a <b>circle</b>: <span class="muted">x² + y² stays constant.</span></p>
+    <p>In <b>hyperbolic geometry</b>, there's an analogous motion — a <b>hyperbolic rotation</b> (or <em>boost</em>) — but it keeps a different quantity fixed. Points slide along a <b>hyperbola</b>: <span class="muted">x² − y² stays constant.</span> That single sign change is the seed of all of special relativity.</p>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Circular rotation</h3>
+        <div class="formula">
+x' = x·cos θ − y·sin θ<br />
+y' = x·sin θ + y·cos θ<br />
+<span class="dim">invariant:</span> <span class="hl">x² + y² = r²</span>
+        </div>
+        <p class="muted">Mixes x and y with trig functions. Preserves Euclidean distance.</p>
+      </div>
+      <div class="card">
+        <h3>Hyperbolic rotation</h3>
+        <div class="formula">
+x' = x·cosh φ + t·sinh φ<br />
+t' = x·sinh φ + t·cosh φ<br />
+<span class="dim">invariant:</span> <span class="hl">t² − x² = const</span>
+        </div>
+        <p class="muted">Mixes space and time with <em>hyperbolic</em> functions. Preserves the spacetime interval.</p>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:18px">The <b>rapidity</b> φ plays the role of the rotation angle θ. As φ grows, the boost gets stronger — and corresponds to a faster relative velocity.</p>
+  </section>
+
+  <!-- HYPERBOLIC ROTATION ANIMATION -->
+  <section id="rotation">
+    <p class="eyebrow">Interactive figure 1</p>
+    <h2>Watch a hyperbolic rotation</h2>
+    <p>Drag the <b>rapidity φ</b> slider (or press <b>Play</b>). A point glides along the orange hyperbola — never crossing the red light cone — while the grid shears. This shearing <em>is</em> the Lorentz transformation.</p>
+
+    <div class="lab">
+      <canvas id="rotCanvas" height="460"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label>Rapidity&nbsp; φ <b id="phiVal">0.00</b></label>
+          <input id="phi" type="range" min="-1.4" max="1.4" step="0.001" value="0.45" />
+        </div>
+        <button id="playBtn" class="btn-sm">▶ Play</button>
+        <button id="gridToggle" class="btn-sm active">Show grid</button>
+        <button id="famToggle" class="btn-sm active">Hyperbola family</button>
+      </div>
+      <div class="legend">
+        <span><i class="swatch" style="background:var(--accent2)"></i>Boosted point &amp; its hyperbola</span>
+        <span><i class="swatch" style="background:var(--light)"></i>Light cone (x = ±t)</span>
+        <span><i class="swatch" style="background:var(--space)"></i>Boosted x′-axis</span>
+        <span><i class="swatch" style="background:var(--accent)"></i>Boosted t′-axis</span>
+      </div>
+      <div class="readout">
+        <div class="stat"><div class="k">β = v/c = tanh φ</div><div class="v" id="betaOut">0.42</div></div>
+        <div class="stat"><div class="k">γ = cosh φ</div><div class="v" id="gammaOut">1.10</div></div>
+        <div class="stat"><div class="k">interval t²−x²</div><div class="v" id="invOut">1.00</div></div>
+      </div>
+    </div>
+    <p class="muted">Notice the invariant box stays locked at a constant value no matter how far you push φ. The geometry bends, but the interval is rigid.</p>
+  </section>
+
+  <!-- SPECIAL RELATIVITY -->
+  <section id="relativity">
+    <p class="eyebrow">The physics</p>
+    <h2>Why this is special relativity</h2>
+    <p>Einstein's two postulates — the laws of physics are the same for all inertial observers, and the speed of light <span class="muted">c</span> is the same for everyone — force spacetime to have a hyperbolic geometry rather than a Euclidean one.</p>
+
+    <h3>The Lorentz boost is a hyperbolic rotation</h3>
+    <p>Writing velocity as <b>β = v/c</b> and defining rapidity by <b>φ = artanh β</b>, the familiar Lorentz transformation becomes <em>literally</em> the hyperbolic rotation above:</p>
+    <div class="formula">
+γ = 1 / √(1 − β²) = <span class="hl">cosh φ</span> &nbsp;&nbsp; <span class="dim">·</span> &nbsp;&nbsp; γβ = <span class="hl">sinh φ</span><br /><br />
+ct' = γ(ct − βx) &nbsp;=&nbsp; ct·cosh φ − x·sinh φ<br />
+&nbsp;x' = γ(x − βct) &nbsp;=&nbsp; x·cosh φ − ct·sinh φ
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Velocities add by adding rapidities</h3>
+        <p>Boosts compose like rotations: stack two boosts and the <em>rapidities simply add</em>, φ = φ₁ + φ₂. Converting back to velocity reproduces Einstein's velocity-addition formula — and explains why you can never reach c.</p>
+        <div class="formula">tanh(φ₁+φ₂) = (β₁+β₂)/(1+β₁β₂)</div>
+      </div>
+      <div class="card">
+        <h3>Time dilation &amp; length contraction</h3>
+        <p>Because the t′ and x′ axes tilt <em>toward</em> the light cone (you saw it in figure 1), moving clocks run slow and moving rulers shrink — both by the factor γ = cosh φ.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- INVARIANT INTERVAL -->
+  <section id="interval">
+    <p class="eyebrow">Interactive figure 2</p>
+    <h2>The invariant spacetime interval</h2>
+    <p>Different observers disagree about <em>when</em> and <em>where</em> an event happens — but they all agree on the <b>spacetime interval</b> separating two events:</p>
+    <div class="formula">
+s² = (ct)² − x² &nbsp;&nbsp;<span class="dim">(− y² − z² in full 3D)</span>
+    </div>
+    <p>A hyperbolic rotation changes the individual coordinates <span class="pill pill-time">ct</span> and <span class="pill pill-space">x</span>, yet leaves <b>s²</b> untouched. Drag below to boost the same event between reference frames and watch the interval hold steady.</p>
+
+    <div class="lab">
+      <canvas id="intCanvas" height="440"></canvas>
+      <div class="controls">
+        <div class="control">
+          <label>Observer boost&nbsp; φ <b id="phi2Val">0.00</b></label>
+          <input id="phi2" type="range" min="-1.2" max="1.2" step="0.001" value="0.0" />
+        </div>
+        <div class="control">
+          <label>Event type</label>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-sm typeBtn active" data-type="time">Time-like</button>
+            <button class="btn-sm typeBtn" data-type="space">Space-like</button>
+            <button class="btn-sm typeBtn" data-type="light">Light-like</button>
+          </div>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i class="swatch" style="background:var(--accent2)"></i>Event (in boosted frame)</span>
+        <span><i class="swatch" style="background:var(--light)"></i>Light cone</span>
+        <span><i class="swatch" style="background:var(--time)"></i>ct coordinate</span>
+        <span><i class="swatch" style="background:var(--space)"></i>x coordinate</span>
+      </div>
+      <div class="readout">
+        <div class="stat"><div class="k">ct (this frame)</div><div class="v" id="ctOut">—</div></div>
+        <div class="stat"><div class="k">x (this frame)</div><div class="v" id="xOut">—</div></div>
+        <div class="stat"><div class="k">s² = (ct)²−x²</div><div class="v" id="s2Out" style="color:var(--accent)">—</div></div>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:18px">
+      <div class="card"><h3><span class="pill pill-time">Time-like</span> s² &gt; 0</h3><p class="muted">Events that can be cause and effect. A real observer can travel between them; they share a "before/after" everyone agrees on.</p></div>
+      <div class="card"><h3><span class="pill pill-space">Space-like</span> s² &lt; 0</h3><p class="muted">Too far apart in space to influence each other. Their time order depends on the observer.</p></div>
+    </div>
+    <p class="muted" style="margin-top:16px"><span class="pill pill-light">Light-like</span> s² = 0 — the boundary, traced by light itself. The light cone is the one structure <em>every</em> hyperbolic rotation leaves fixed.</p>
+  </section>
+
+  <!-- TAKEAWAYS -->
+  <section id="takeaways">
+    <p class="eyebrow">In one breath</p>
+    <h2>Putting it together</h2>
+    <ul class="clean">
+      <li><b>Euclidean rotation</b> preserves x² + y² and traces circles. <b>Hyperbolic rotation</b> preserves t² − x² and traces hyperbolas.</li>
+      <li>A <b>Lorentz boost</b> — changing to a moving observer's frame — is exactly a hyperbolic rotation by the <b>rapidity</b> φ = artanh(v/c).</li>
+      <li>Because the boost is a hyperbolic rotation, the <b>spacetime interval s² = (ct)² − x²</b> is invariant: all observers measure the same value.</li>
+      <li>γ = cosh φ and β = tanh φ tie the geometry directly to <b>time dilation, length contraction</b>, and the cosmic speed limit c.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  Built as an interactive explainer · Hyperbolic geometry → special relativity.<br />
+  Drag the sliders, press play, and watch the interval stay invariant.
+  <p class="powered-by" style="margin-top:18px">Powered by <a href="https://www.tertiaryinfotech.com/" target="_blank" rel="noopener">Tertiary Infotech Academy Pte Ltd</a></p>
+</footer>
+
+<script>
+/* ============================================================
+   Shared helpers
+   ============================================================ */
+function fitCanvas(canvas, cssHeight) {
+  const dpr = window.devicePixelRatio || 1;
+  const cssWidth = canvas.clientWidth;
+  canvas.width = cssWidth * dpr;
+  canvas.height = cssHeight * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: cssWidth, h: cssHeight };
+}
+
+/* ============================================================
+   Hero background — drifting hyperbola field
+   ============================================================ */
+(function heroBg() {
+  const canvas = document.getElementById('heroCanvas');
+  let W, H, ctx;
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  let t = 0;
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const cx = W * 0.5, cy = H * 0.5;
+    const scale = Math.min(W, H) / 6;
+    t += 0.004;
+    const phi = Math.sin(t) * 0.9;
+    const ch = Math.cosh(phi), sh = Math.sinh(phi);
+    // light cone
+    ctx.strokeStyle = 'rgba(252,129,129,0.18)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(cx - H, cy - H); ctx.lineTo(cx + H, cy + H);
+    ctx.moveTo(cx - H, cy + H); ctx.lineTo(cx + H, cy - H);
+    ctx.stroke();
+    // hyperbola family + boosted points
+    for (let k = -5; k <= 5; k++) {
+      if (k === 0) continue;
+      const a = k * 0.55;
+      ctx.strokeStyle = k > 0 ? 'rgba(79,209,197,0.16)' : 'rgba(246,173,85,0.14)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      let first = true;
+      for (let u = -2.6; u <= 2.6; u += 0.06) {
+        // base hyperbola t^2 - x^2 = a^2  ->  t=a cosh u, x = a sinh u
+        let X = Math.abs(a) * Math.sinh(u);
+        let T = a * Math.cosh(u);
+        // apply slow boost
+        const X2 = X * ch + T * sh;
+        const T2 = X * sh + T * ch;
+        const px = cx + X2 * scale;
+        const py = cy - T2 * scale;
+        if (first) { ctx.moveTo(px, py); first = false; } else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ============================================================
+   Figure 1 — Hyperbolic rotation lab
+   ============================================================ */
+(function rotationLab() {
+  const canvas = document.getElementById('rotCanvas');
+  const phiSlider = document.getElementById('phi');
+  const phiVal = document.getElementById('phiVal');
+  const betaOut = document.getElementById('betaOut');
+  const gammaOut = document.getElementById('gammaOut');
+  const invOut = document.getElementById('invOut');
+  const playBtn = document.getElementById('playBtn');
+  const gridToggle = document.getElementById('gridToggle');
+  const famToggle = document.getElementById('famToggle');
+
+  let playing = false, showGrid = true, showFam = true;
+  let dir = 1;
+
+  // The point we boost starts on the unit hyperbola t^2 - x^2 = 1 at rest (x0=0, t0=1)
+  const x0 = 0, t0 = 1;
+
+  function world(ctx, w, h) {
+    const cx = w / 2, cy = h / 2;
+    const scale = Math.min(w, h) / 5.2;
+    return { cx, cy, scale,
+      px: (x) => cx + x * scale,
+      py: (t) => cy - t * scale };
+  }
+
+  function draw() {
+    const { ctx, w, h } = fitCanvas(canvas, 460);
+    const W = world(ctx, w, h);
+    const phi = parseFloat(phiSlider.value);
+    const ch = Math.cosh(phi), sh = Math.sinh(phi);
+
+    ctx.clearRect(0, 0, w, h);
+
+    // --- background grid (boosted) ---
+    if (showGrid) {
+      ctx.lineWidth = 1;
+      for (let n = -5; n <= 5; n++) {
+        // lines of constant x (vertical in rest frame), then boosted
+        ctx.strokeStyle = n === 0 ? 'rgba(99,179,237,0.55)' : 'rgba(36,48,73,0.9)';
+        ctx.beginPath();
+        let first = true;
+        for (let tt = -3; tt <= 3; tt += 0.2) {
+          const X = n * 0.5, T = tt;
+          const X2 = X * ch + T * sh, T2 = X * sh + T * ch;
+          const px = W.px(X2), py = W.py(T2);
+          if (first) { ctx.moveTo(px, py); first = false; } else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        // lines of constant t (horizontal in rest frame), boosted
+        ctx.strokeStyle = n === 0 ? 'rgba(79,209,197,0.55)' : 'rgba(36,48,73,0.9)';
+        ctx.beginPath();
+        first = true;
+        for (let xx = -3; xx <= 3; xx += 0.2) {
+          const X = xx, T = n * 0.5;
+          const X2 = X * ch + T * sh, T2 = X * sh + T * ch;
+          const px = W.px(X2), py = W.py(T2);
+          if (first) { ctx.moveTo(px, py); first = false; } else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+    }
+
+    // --- light cone x = ±t ---
+    ctx.strokeStyle = 'rgba(252,129,129,0.85)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    ctx.moveTo(W.px(-3), W.py(-3)); ctx.lineTo(W.px(3), W.py(3));
+    ctx.moveTo(W.px(-3), W.py(3)); ctx.lineTo(W.px(3), W.py(-3));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // --- hyperbola family (invariant curves) ---
+    if (showFam) {
+      for (let k = 1; k <= 3; k++) {
+        const a = k * 0.6;
+        ctx.strokeStyle = 'rgba(246,173,85,0.30)';
+        ctx.lineWidth = 1.2;
+        // upper & lower (time-like): t^2 - x^2 = a^2
+        for (const sgn of [1, -1]) {
+          ctx.beginPath();
+          let first = true;
+          for (let u = -2.4; u <= 2.4; u += 0.05) {
+            const X = a * Math.sinh(u), T = sgn * a * Math.cosh(u);
+            const px = W.px(X), py = W.py(T);
+            if (first) { ctx.moveTo(px, py); first = false; } else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+        // left & right (space-like): x^2 - t^2 = a^2
+        ctx.strokeStyle = 'rgba(99,179,237,0.22)';
+        for (const sgn of [1, -1]) {
+          ctx.beginPath();
+          let first = true;
+          for (let u = -2.4; u <= 2.4; u += 0.05) {
+            const X = sgn * a * Math.cosh(u), T = a * Math.sinh(u);
+            const px = W.px(X), py = W.py(T);
+            if (first) { ctx.moveTo(px, py); first = false; } else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+      }
+    }
+
+    // --- the active invariant hyperbola through the point (bold orange) ---
+    ctx.strokeStyle = 'rgba(246,173,85,0.95)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    let first = true;
+    for (let u = -2.6; u <= 2.6; u += 0.04) {
+      const X = 1 * Math.sinh(u), T = Math.cosh(u); // t^2 - x^2 = 1
+      const px = W.px(X), py = W.py(T);
+      if (first) { ctx.moveTo(px, py); first = false; } else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // --- boosted axes: t'-axis (where x'=0) and x'-axis (where t'=0) ---
+    // t'-axis direction: (sinh, cosh) in (x,t)
+    function ray(dx, dt, color) {
+      ctx.strokeStyle = color; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(W.px(-3 * dx), W.py(-3 * dt));
+      ctx.lineTo(W.px(3 * dx), W.py(3 * dt));
+      ctx.stroke();
+    }
+    ray(sh, ch, 'rgba(79,209,197,0.9)');   // t'-axis
+    ray(ch, sh, 'rgba(99,179,237,0.9)');   // x'-axis
+
+    // --- the boosted point ---
+    const X2 = x0 * ch + t0 * sh;
+    const T2 = x0 * sh + t0 * ch;
+    const px = W.px(X2), py = W.py(T2);
+
+    // trail arc from rest position to current
+    ctx.strokeStyle = 'rgba(246,173,85,0.5)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    first = true;
+    const steps = 40;
+    for (let i = 0; i <= steps; i++) {
+      const f = (phi) * i / steps;
+      const cx2 = Math.cosh(f), sx2 = Math.sinh(f);
+      const xx = x0 * cx2 + t0 * sx2, tt = x0 * sx2 + t0 * cx2;
+      const ppx = W.px(xx), ppy = W.py(tt);
+      if (first) { ctx.moveTo(ppx, ppy); first = false; } else ctx.lineTo(ppx, ppy);
+    }
+    ctx.stroke();
+
+    // point glow
+    ctx.fillStyle = 'rgba(246,173,85,0.25)';
+    ctx.beginPath(); ctx.arc(px, py, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f6ad55';
+    ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    // origin
+    ctx.fillStyle = '#e8ecf6';
+    ctx.beginPath(); ctx.arc(W.px(0), W.py(0), 3.5, 0, Math.PI * 2); ctx.fill();
+
+    // labels
+    ctx.fillStyle = '#9aa6c4';
+    ctx.font = '13px ui-monospace, monospace';
+    ctx.fillText("x", W.px(2.85), W.py(0) - 8);
+    ctx.fillText("ct", W.px(0) + 8, W.py(2.8));
+    ctx.fillStyle = '#4fd1c5';
+    ctx.fillText("ct'", W.px(2.7 * sh) + 6, W.py(2.7 * ch));
+    ctx.fillStyle = '#63b3ed';
+    ctx.fillText("x'", W.px(2.7 * ch) + 6, W.py(2.7 * sh));
+
+    // readouts
+    const beta = Math.tanh(phi);
+    phiVal.textContent = phi.toFixed(2);
+    betaOut.textContent = beta.toFixed(3);
+    gammaOut.textContent = ch.toFixed(3);
+    invOut.textContent = (T2 * T2 - X2 * X2).toFixed(3);
+  }
+
+  function loop() {
+    if (playing) {
+      let v = parseFloat(phiSlider.value);
+      v += dir * 0.008;
+      if (v >= 1.4) { v = 1.4; dir = -1; }
+      if (v <= -1.4) { v = -1.4; dir = 1; }
+      phiSlider.value = v;
+    }
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  phiSlider.addEventListener('input', () => { if (playing) playing = false, playBtn.textContent = '▶ Play', playBtn.classList.remove('active'); draw(); });
+  playBtn.addEventListener('click', () => {
+    playing = !playing;
+    playBtn.textContent = playing ? '⏸ Pause' : '▶ Play';
+    playBtn.classList.toggle('active', playing);
+  });
+  gridToggle.addEventListener('click', () => { showGrid = !showGrid; gridToggle.classList.toggle('active', showGrid); draw(); });
+  famToggle.addEventListener('click', () => { showFam = !showFam; famToggle.classList.toggle('active', showFam); draw(); });
+  window.addEventListener('resize', draw);
+  loop();
+})();
+
+/* ============================================================
+   Figure 2 — Invariant interval lab
+   ============================================================ */
+(function intervalLab() {
+  const canvas = document.getElementById('intCanvas');
+  const phiSlider = document.getElementById('phi2');
+  const phiVal = document.getElementById('phi2Val');
+  const ctOut = document.getElementById('ctOut');
+  const xOut = document.getElementById('xOut');
+  const s2Out = document.getElementById('s2Out');
+  const typeBtns = document.querySelectorAll('.typeBtn');
+
+  // rest-frame event coordinates (x, ct) for each type
+  const events = {
+    time:  { x: 0.0, t: 1.6 },   // s^2 = +2.56
+    space: { x: 1.6, t: 0.0 },   // s^2 = -2.56
+    light: { x: 1.5, t: 1.5 },   // s^2 = 0
+  };
+  let type = 'time';
+
+  function world(w, h) {
+    const cx = w / 2, cy = h / 2;
+    const scale = Math.min(w, h) / 5.0;
+    return { cx, cy, scale, px: x => cx + x * scale, py: t => cy - t * scale };
+  }
+
+  function draw() {
+    const { ctx, w, h } = fitCanvas(canvas, 440);
+    const W = world(w, h);
+    const phi = parseFloat(phiSlider.value);
+    const ch = Math.cosh(phi), sh = Math.sinh(phi);
+    ctx.clearRect(0, 0, w, h);
+
+    // grid
+    ctx.strokeStyle = 'rgba(36,48,73,0.7)';
+    ctx.lineWidth = 1;
+    for (let n = -5; n <= 5; n++) {
+      ctx.beginPath(); ctx.moveTo(W.px(n * 0.5), 0); ctx.lineTo(W.px(n * 0.5), h); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, W.py(n * 0.5)); ctx.lineTo(w, W.py(n * 0.5)); ctx.stroke();
+    }
+    // axes
+    ctx.strokeStyle = 'rgba(154,166,196,0.8)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(0, W.py(0)); ctx.lineTo(w, W.py(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(W.px(0), 0); ctx.lineTo(W.px(0), h); ctx.stroke();
+
+    // light cone + shaded regions
+    ctx.fillStyle = 'rgba(252,129,129,0.05)';
+    // light cone
+    ctx.strokeStyle = 'rgba(252,129,129,0.85)';
+    ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    ctx.moveTo(W.px(-3), W.py(-3)); ctx.lineTo(W.px(3), W.py(3));
+    ctx.moveTo(W.px(-3), W.py(3)); ctx.lineTo(W.px(3), W.py(-3));
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // invariant hyperbola the event lives on
+    const ev = events[type];
+    const s2 = ev.t * ev.t - ev.x * ev.x;
+    ctx.strokeStyle = 'rgba(246,173,85,0.45)';
+    ctx.lineWidth = 1.6;
+    if (Math.abs(s2) > 0.001) {
+      const a = Math.sqrt(Math.abs(s2));
+      if (s2 > 0) {
+        for (const sgn of [1, -1]) {
+          ctx.beginPath(); let first = true;
+          for (let u = -2.6; u <= 2.6; u += 0.04) {
+            const X = a * Math.sinh(u), T = sgn * a * Math.cosh(u);
+            const p = W.px(X), q = W.py(T);
+            if (first) { ctx.moveTo(p, q); first = false; } else ctx.lineTo(p, q);
+          }
+          ctx.stroke();
+        }
+      } else {
+        for (const sgn of [1, -1]) {
+          ctx.beginPath(); let first = true;
+          for (let u = -2.6; u <= 2.6; u += 0.04) {
+            const X = sgn * a * Math.cosh(u), T = a * Math.sinh(u);
+            const p = W.px(X), q = W.py(T);
+            if (first) { ctx.moveTo(p, q); first = false; } else ctx.lineTo(p, q);
+          }
+          ctx.stroke();
+        }
+      }
+    }
+
+    // boosted event coords (this observer sees the event here)
+    const X2 = ev.x * ch + ev.t * sh;
+    const T2 = ev.x * sh + ev.t * ch;
+    const px = W.px(X2), py = W.py(T2);
+
+    // dropline to axes: ct (vertical) and x (horizontal)
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(246,173,85,0.8)'; // ct -> from point to x-axis vertical to show ct value
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, W.py(0)); ctx.stroke();
+    ctx.strokeStyle = 'rgba(99,179,237,0.8)';
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(W.px(0), py); ctx.stroke();
+    ctx.setLineDash([]);
+    // emphasize the ct segment on the time axis & x on space axis
+    ctx.strokeStyle = '#f6ad55'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(W.px(0), W.py(0)); ctx.lineTo(W.px(0), W.py(T2)); ctx.stroke();
+    ctx.strokeStyle = '#63b3ed';
+    ctx.beginPath(); ctx.moveTo(W.px(0), W.py(0)); ctx.lineTo(W.px(X2), W.py(0)); ctx.stroke();
+
+    // event point
+    ctx.fillStyle = 'rgba(246,173,85,0.25)';
+    ctx.beginPath(); ctx.arc(px, py, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f6ad55';
+    ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    // origin
+    ctx.fillStyle = '#e8ecf6';
+    ctx.beginPath(); ctx.arc(W.px(0), W.py(0), 3.5, 0, Math.PI * 2); ctx.fill();
+
+    // labels
+    ctx.fillStyle = '#9aa6c4'; ctx.font = '13px ui-monospace, monospace';
+    ctx.fillText('x', w - 16, W.py(0) - 8);
+    ctx.fillText('ct', W.px(0) + 8, 16);
+
+    // readouts
+    phiVal.textContent = phi.toFixed(2);
+    ctOut.textContent = T2.toFixed(3);
+    xOut.textContent = X2.toFixed(3);
+    s2Out.textContent = (T2 * T2 - X2 * X2).toFixed(3);
+  }
+
+  phiSlider.addEventListener('input', draw);
+  typeBtns.forEach(b => b.addEventListener('click', () => {
+    typeBtns.forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    type = b.dataset.type;
+    draw();
+  }));
+  window.addEventListener('resize', draw);
+  draw();
+})();
+</script>
+</body>
+</html>
