@@ -277,6 +277,7 @@ t' = x·sinh φ + t·cosh φ<br />
     <p class="eyebrow">Interactive figure 1</p>
     <h2>Watch a hyperbolic rotation</h2>
     <p>Drag the <b>rapidity φ</b> slider (or press <b>Play</b>). A point glides along the orange hyperbola — never crossing the red light cone — while the grid shears. This shearing <em>is</em> the Lorentz transformation.</p>
+    <p class="muted">The shaded orange wedge is the <b>boost "angle"</b> θ. Unlike a circular angle, its <em>area</em> equals the rapidity φ — the genuine hyperbolic-angle measure of the boost. The arcs on the axes show its visible Euclidean tilt, arctan β, which grows toward 45° (the light cone) but never reaches it.</p>
 
     <div class="lab">
       <canvas id="rotCanvas" height="460"></canvas>
@@ -299,6 +300,7 @@ t' = x·sinh φ + t·cosh φ<br />
         <div class="stat"><div class="k">β = v/c = tanh φ</div><div class="v" id="betaOut">0.42</div></div>
         <div class="stat"><div class="k">γ = cosh φ</div><div class="v" id="gammaOut">1.10</div></div>
         <div class="stat"><div class="k">interval t²−x²</div><div class="v" id="invOut">1.00</div></div>
+        <div class="stat"><div class="k">tilt θ = arctan β</div><div class="v" id="tiltOut">0°</div></div>
       </div>
     </div>
     <p class="muted">Notice the invariant box stays locked at a constant value no matter how far you push φ. The geometry bends, but the interval is rigid.</p>
@@ -476,6 +478,7 @@ function fitCanvas(canvas, cssHeight) {
   const betaOut = document.getElementById('betaOut');
   const gammaOut = document.getElementById('gammaOut');
   const invOut = document.getElementById('invOut');
+  const tiltOut = document.getElementById('tiltOut');
   const playBtn = document.getElementById('playBtn');
   const gridToggle = document.getElementById('gridToggle');
   const famToggle = document.getElementById('famToggle');
@@ -585,6 +588,20 @@ function fitCanvas(canvas, cssHeight) {
     }
     ctx.stroke();
 
+    // --- the "boost angle" as a hyperbolic sector (its AREA = rapidity φ) ---
+    // Swept from the rest worldline (ct-axis) to the boosted t'-axis,
+    // bounded by the unit hyperbola. This is the true geometric meaning of φ.
+    ctx.fillStyle = 'rgba(246,173,85,0.22)';
+    ctx.beginPath();
+    ctx.moveTo(W.px(0), W.py(0));
+    const NSEC = 48;
+    for (let i = 0; i <= NSEC; i++) {
+      const u = phi * i / NSEC;            // u: 0 (rest) → φ (boosted)
+      ctx.lineTo(W.px(Math.sinh(u)), W.py(Math.cosh(u)));
+    }
+    ctx.closePath();
+    ctx.fill();
+
     // --- boosted axes: t'-axis (where x'=0) and x'-axis (where t'=0) ---
     // t'-axis direction: (sinh, cosh) in (x,t)
     function ray(dx, dt, color) {
@@ -596,6 +613,36 @@ function fitCanvas(canvas, cssHeight) {
     }
     ray(sh, ch, 'rgba(79,209,197,0.9)');   // t'-axis
     ray(ch, sh, 'rgba(99,179,237,0.9)');   // x'-axis
+
+    // --- angle arcs: the visible Euclidean tilt of each axis (= arctan β) ---
+    function drawArc(a0, a1, r, color) {
+      ctx.strokeStyle = color; ctx.lineWidth = 2;
+      ctx.beginPath();
+      const N = 28;
+      for (let i = 0; i <= N; i++) {
+        const a = a0 + (a1 - a0) * i / N;   // screen-space angle (y points down)
+        const xx = W.px(0) + r * Math.cos(a);
+        const yy = W.py(0) + r * Math.sin(a);
+        if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+      }
+      ctx.stroke();
+    }
+    // screen angles: ct-axis points up (-π/2); x-axis points right (0)
+    const aCt  = -Math.PI / 2;
+    const aTp  = Math.atan2(-ch, sh);       // t'-axis (screen)
+    const aX   = 0;
+    const aXp  = Math.atan2(-sh, ch);       // x'-axis (screen)
+    drawArc(aCt, aTp, 50, 'rgba(79,209,197,0.95)');   // ct → ct'
+    drawArc(aX,  aXp, 64, 'rgba(99,179,237,0.95)');   // x  → x'
+
+    // angle label θ at the midpoint of the ct→ct' arc
+    const tiltDeg = Math.atan(Math.tanh(phi)) * 180 / Math.PI;
+    const aMid = (aCt + aTp) / 2, rLab = 74;
+    ctx.fillStyle = '#f6ad55';
+    ctx.font = 'bold 14px ui-monospace, monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('θ', W.px(0) + rLab * Math.cos(aMid), W.py(0) + rLab * Math.sin(aMid));
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
 
     // --- the boosted point ---
     const X2 = x0 * ch + t0 * sh;
@@ -644,6 +691,7 @@ function fitCanvas(canvas, cssHeight) {
     betaOut.textContent = beta.toFixed(3);
     gammaOut.textContent = ch.toFixed(3);
     invOut.textContent = (T2 * T2 - X2 * X2).toFixed(3);
+    tiltOut.textContent = (Math.atan(Math.tanh(phi)) * 180 / Math.PI).toFixed(1) + '°';
   }
 
   function loop() {
